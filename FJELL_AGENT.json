@@ -1,0 +1,62 @@
+{
+  "format": "fjell.agent/1",
+  "id": "python-lib-redis",
+  "title": "Redis",
+  "role": "lib-redis",
+  "language": "python",
+  "distribution": {
+    "name": "fjell-lib-redis",
+    "channel": "source",
+    "version": "0.1.0",
+    "entry": "fjell_lib_redis/guides/AGENTS.md"
+  },
+  "decision": {
+    "when": "A shared, expiring copy needs atomic changes at one key and a clear rule for what happens to its lifetime.",
+    "skip": "A single-process lookup with no shared expiry can use an in-memory cache. Child searches need a store that supports them.",
+    "boundary": "Require the supported scripting and TTL behavior. A TTL is no permission check. This adapter does not supply cross-key transactions or child enumeration."
+  },
+  "integration": {
+    "surface": [
+      "RedisStore"
+    ],
+    "approach": "Use a disposable client configured as in the store fixture. Check the result of a conditional change as well as the server TTL. A new client reading the winner is an independent check.",
+    "discovery": "In a wheel use the package's guides directory. In a source checkout start at the repository root. Verify the distribution with importlib.metadata before importing application code."
+  },
+  "exercise": {
+    "task": "Use an isolated Redis instance. Set an expiry, replace the value conditionally and observe both its contents and remaining lifetime.",
+    "accept": "Only the intended value changes. The key is still expiring. A subsequent miss can be reconciled from the designated authority.",
+    "reject": "Race two creates or replay a stale remove. Check one winner and no unintended deletion. Expire the copy and verify that the authority still holds the Item.",
+    "report": "Show the TTL category before and after, conflict outcome and fallback count using only synthetic data."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/python-lib-redis",
+    "revision": "749df86d9af0ac472f5f257607134589e9bbd438",
+    "referenceVersion": "0.1.0",
+    "path": "tests/test_store.py",
+    "sha256": "6762bcf2734f1ab092826187e62610862b1c9f322cd32c1f59559266eb364f0a",
+    "url": "https://github.com/fjellgrunn/python-lib-redis/blob/749df86d9af0ac472f5f257607134589e9bbd438/tests/test_store.py",
+    "requirements": "Start in a fresh Python 3.11+ virtual environment with Git available. Read skipped-test reasons. A skipped service case gives no backend result. Set FJELL_REDIS_URL only for disposable loopback Redis with scripting and KEEPTTL. Tests write and expire keys.",
+    "sourceCommands": [
+      "python -m pip install -e '.[dev]'",
+      "python -m pip check",
+      "python -m pytest -q tests/test_store.py"
+    ]
+  },
+  "related": [
+    "python-store-codec",
+    "python-cache",
+    "python-lib-mongodb"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
